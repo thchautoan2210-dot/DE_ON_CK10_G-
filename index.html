@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Ôn Kiểm Tra - Toán 10</title>
+    <!-- Cấu hình chuẩn hóa MathJax để không bao giờ lỗi font Toán -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']],
+                processEscapes: true
+            },
+            startup: { typeset: false }
+        };
+    </script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; color: #333; line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #1a73e8; border-bottom: 2px solid #e8eaed; padding-bottom: 10px; margin-bottom: 5px; }
+        .part-badge { display: inline-block; background: #d93025; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; font-size: 0.9em; }
+        .quiz-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 20px; color: #1a73e8; background: #e8f0fe; padding: 12px 20px; border-radius: 8px; font-size: 1.1em; }
+        .question-container { margin-bottom: 30px; min-height: 200px; }
+        .question-text { font-size: 1.15em; margin-bottom: 20px; font-weight: bold; }
+        
+        .mc-options { list-style-type: none; padding: 0; }
+        .mc-options li { margin-bottom: 15px; }
+        .mc-label { display: flex; align-items: center; padding: 15px; background: #f8f9fa; border: 1px solid #dadce0; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+        .mc-label:hover { background: #e8eaed; }
+        .mc-radio { margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+
+        .tf-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .tf-table th, .tf-table td { border: 1px solid #dadce0; padding: 15px; text-align: left; }
+        .tf-table th { background-color: #f8f9fa; }
+        .tf-table td.center { text-align: center; width: 80px; }
+        .tf-radio { transform: scale(1.4); cursor: pointer; }
+
+        /* Style cho phần Trả lời ngắn */
+        .sa-container { margin-top: 20px; padding: 25px; background: #f8f9fa; border-radius: 8px; border: 1px solid #dadce0; }
+        .sa-input { width: 100%; padding: 15px; font-size: 1.1em; border: 2px solid #1a73e8; border-radius: 5px; box-sizing: border-box; outline: none; font-family: monospace; }
+        .sa-input:focus { border-color: #d93025; }
+
+        .btn-container { display: flex; justify-content: space-between; margin-top: 20px; border-top: 1px solid #e8eaed; padding-top: 20px; }
+        button { padding: 12px 25px; font-size: 1em; color: #fff; background-color: #1a73e8; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background-color: #1557b0; }
+        button:disabled { background-color: #dadce0; cursor: not-allowed; }
+        .btn-submit { background-color: #34a853; font-size: 1.1em; }
+        .btn-submit:hover { background-color: #2b8441; }
+        
+        #result-container { display: none; }
+        .score-display { text-align: center; font-size: 1.5em; font-weight: bold; color: #d93025; margin-bottom: 30px; background: #fce8e6; padding: 20px; border-radius: 8px; }
+        .review-box { background: #fff; border: 1px solid #dadce0; border-top: 5px solid #1a73e8; padding: 20px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .explanation { margin-top: 15px; padding: 15px; background-color: #e8f0fe; border-radius: 5px; font-style: italic; color: #0d47a1; }
+        .status-correct { color: #34a853; font-weight: bold; }
+        .status-incorrect { color: #d93025; font-weight: bold; }
+        
+        /* Highlight đúng sai trực quan cho các tùy chọn */
+        .correct-ans { background-color: #e6f4ea !important; border-color: #34a853 !important; }
+        .wrong-ans { background-color: #fce8e6 !important; border-color: #ea4335 !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ĐỀ ÔN KIỂM TRA - TOÁN 10</h1>
+    
+    <div id="quiz-container">
+        <div id="part-badge" class="part-badge"></div>
+        <div class="quiz-header">
+            <span id="question-tracker"></span>
+            <span id="question-type-text"></span>
+        </div>
+        
+        <div class="question-container" id="dynamic-question-area"></div>
+        
+        <div class="btn-container">
+            <button id="btn-prev" onclick="prevQuestion()">&#9664; Câu trước</button>
+            <button id="btn-next" onclick="nextQuestion()">Câu tiếp &#9654;</button>
+            <button id="btn-submit" class="btn-submit" style="display: none;" onclick="submitQuiz()">Nộp bài thi</button>
+        </div>
+    </div>
+
+    <div id="result-container">
+        <div id="score-display" class="score-display"></div>
+        <h2 style="color: #1a73e8; border-bottom: 2px solid #e8eaed; padding-bottom: 10px;">Chi tiết bài làm:</h2>
+        <div id="review-container"></div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        // --- PHẦN I ---
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 1", type: "mc", question: "Biểu thức nào sau đây là tam thức bậc hai?", options: ["\\(f(x)=2x-1\\)", "\\(f(x)=x^4+7x-2022\\)", "\\(f(x)=3x^2+2x-10\\)", "\\(f(x)=\\sqrt{x^2-4x+3}\\)"], answer: 2, explanation: "Tam thức bậc hai có dạng \\(f(x)=ax^2+bx+c\\) với \\(a \\ne 0\\)." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 2", type: "mc", question: "Tập nghiệm của bất phương trình \\(x^2+4x+4 > 0\\) là:", options: ["\\((2;+\\infty)\\)", "\\(\\mathbb{R}\\)", "\\(\\mathbb{R} \\setminus \\{-2\\}\\)", "\\(\\mathbb{R} \\setminus \\{2\\}\\)"], answer: 2, explanation: "Ta có \\(x^2+4x+4 > 0 \\Leftrightarrow (x+2)^2 > 0\\). Điều này luôn đúng với mọi \\(x \\ne -2\\). Vậy tập nghiệm là \\(\\mathbb{R} \\setminus \\{-2\\}\\)." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 3", type: "mc", question: "Phương trình \\(\\sqrt{3x^2+6x+3} = 2x+1\\) có tập nghiệm là:", options: ["\\(\\{1-\\sqrt{3};1+\\sqrt{3}\\}\\)", "\\(\\{1-\\sqrt{3}\\}\\)", "\\(\\{1+\\sqrt{3}\\}\\)", "\\(\\emptyset\\)"], answer: 2, explanation: "Điều kiện: \\(2x+1 \\ge 0 \\Leftrightarrow x \\ge -\\frac{1}{2}\\).<br>Bình phương 2 vế ta được: \\(3x^2+6x+3 = (2x+1)^2 \\Leftrightarrow 3x^2+6x+3 = 4x^2+4x+1\\)<br>\\(\\Leftrightarrow x^2-2x-2=0\\). Phương trình có nghiệm \\(x = 1 \\pm \\sqrt{3}\\).<br>So sánh điều kiện \\(x \\ge -\\frac{1}{2}\\), chỉ có nghiệm \\(x = 1 + \\sqrt{3}\\) thỏa mãn." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 4", type: "mc", question: "Một tổ có 6 học sinh nữ và 8 học sinh nam. Hỏi có bao nhiêu cách chọn ngẫu nhiên một học sinh của tổ đó đi trực nhật?", options: ["28", "48", "14", "8"], answer: 2, explanation: "Tổ có tất cả \\(6 + 8 = 14\\) học sinh. Chọn 1 học sinh bất kỳ có 14 cách." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 5", type: "mc", question: "Có bao nhiêu cách xếp 3 học sinh nam và 4 học sinh nữ theo hàng ngang?", options: ["\\(7!\\)", "144", "2880", "480"], answer: 0, explanation: "Xếp tất cả \\(3+4=7\\) học sinh thành một hàng ngang là một hoán vị của 7 phần tử. Số cách xếp là \\(7!\\) cách." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 6", type: "mc", question: "Phương trình nào sau đây là phương trình chính tắc của một elip?", options: ["\\(\\frac{x^2}{9}+\\frac{y^2}{16}=-1\\)", "\\(\\frac{x^2}{16}+\\frac{y^2}{4}=1\\)", "\\(\\frac{x^2}{12}+\\frac{y^2}{12}=1\\)", "\\(12x^2-3y^2=1\\)"], answer: 1, explanation: "Phương trình chính tắc của elip có dạng \\(\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1\\) với \\(a > b > 0\\).<br>Phương án A sai vì có dấu -1. Phương án C là đường tròn. Phương án D là hypebol." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 7", type: "mc", question: "Trong mặt phẳng Oxy, cho đường thẳng (d) có phương trình \\(\\begin{cases}x=5+t\\\\y=1-3t\\end{cases}\\). Một vectơ chỉ phương của (d) là:", options: ["\\(\\vec{u}=(-3;1)\\)", "\\(\\vec{u}=(5;1)\\)", "\\(\\vec{u}=(3;1)\\)", "\\(\\vec{u}=(1;-3)\\)"], answer: 3, explanation: "Tọa độ của vectơ chỉ phương chính là các hệ số của tham số \\(t\\) trong phương trình. Vậy \\(\\vec{u}=(1;-3)\\)." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 8", type: "mc", question: "Có bao nhiêu số hạng trong khai triển nhị thức \\((3-2x)^5\\)?", options: ["6", "2", "5", "4"], answer: 0, explanation: "Khai triển nhị thức Niu-tơn của \\((a+b)^n\\) luôn có \\(n+1\\) số hạng. Với \\(n=5\\), ta có 6 số hạng." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 9", type: "mc", question: "Tìm tập nghiệm của bất phương trình \\(-x^2+x+2 \\ge 0\\).", options: ["\\(S=[-1;2]\\)", "\\(S=\\mathbb{R}\\)", "\\(S=(-\\infty;-1) \\cup (2;+\\infty)\\)", "\\(S=(-1;2)\\)"], answer: 0, explanation: "Xét phương trình \\(-x^2+x+2=0\\) có 2 nghiệm là \\(x=-1\\) và \\(x=2\\).<br>Hệ số \\(a=-1 < 0\\), do đó tam thức cùng dấu với \\(a\\) (mang dấu âm) ở ngoài khoảng nghiệm và trái dấu với \\(a\\) (mang dấu dương) ở trong khoảng nghiệm. Tập nghiệm là \\([-1;2]\\)." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 10", type: "mc", question: "Có 3 cuốn sách Toán khác nhau và 4 cuốn sách Vật lí khác nhau. Hỏi có bao nhiêu cách chọn một cuốn sách trong số các cuốn sách đó?", options: ["3", "7", "12", "4"], answer: 1, explanation: "Áp dụng quy tắc cộng: Chọn 1 cuốn Toán có 3 cách, chọn 1 cuốn Lý có 4 cách. Tổng cộng có \\(3+4=7\\) cách." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 11", type: "mc", question: "Xác định tâm và bán kính của đường tròn \\((C): (x+1)^2+(y-2)^2=9\\).", options: ["Tâm \\(I(1;-2)\\), bán kính \\(R=3\\)", "Tâm \\(I(-1;2)\\), bán kính \\(R=3\\)", "Tâm \\(I(1;-2)\\), bán kính \\(R=9\\)", "Tâm \\(I(-1;2)\\), bán kính \\(R=9\\)"], answer: 1, explanation: "Đường tròn dạng \\((x-a)^2+(y-b)^2=R^2\\) có tâm \\(I(a;b)\\) và bán kính \\(R\\).<br>Đối chiếu phương trình ta được tâm \\(I(-1;2)\\) và \\(R=\\sqrt{9}=3\\)." },
+        { part: "PHẦN I. TRẮC NGHIỆM LỰA CHỌN", title: "Câu 12", type: "mc", question: "Cho \\(\\vec{a}=(2;-4), \\vec{b}=(-5;3)\\). Tìm tọa độ của \\(\\vec{u}=2\\vec{a}-\\vec{b}\\).", options: ["\\(\\vec{u}=(9;-5)\\)", "\\(\\vec{u}=(7;-7)\\)", "\\(\\vec{u}=(-1;5)\\)", "\\(\\vec{u}=(9;-11)\\)"], answer: 3, explanation: "Ta có: \\(2\\vec{a} = 2(2;-4) = (4;-8)\\).<br>Khi đó \\(\\vec{u} = 2\\vec{a} - \\vec{b} = (4 - (-5); -8 - 3) = (9;-11)\\)." },
+
+        // --- PHẦN II ---
+        { part: "PHẦN II. CÂU TRẮC NGHIỆM ĐÚNG SAI", title: "Câu 1", type: "tf", question: "Từ 5 bông hồng vàng, 3 bông hồng trắng, 4 bông hồng đỏ (các bông hồng xem như đôi một khác nhau). Người ta muốn chọn ra 1 bó hoa hồng gồm 7 bông.", subs: [
+            { id: "a", text: "a) Có 112 cách chọn ra 1 bó hoa trong đó có đúng một bông hồng đỏ.", ans: "D" },
+            { id: "b", text: "b) Có 8 cách chọn ra 1 bó hoa có đúng 4 bông vàng và 3 bông trắng.", ans: "S" },
+            { id: "c", text: "c) Có 150 cách chọn 1 bó hoa trong đó có ít nhất 3 bông hồng vàng và ít nhất 3 bông hồng đỏ.", ans: "D" },
+            { id: "d", text: "d) Có 288 cách chọn ra 1 bó hoa chỉ có đúng 2 loại bông.", ans: "S" }
+        ], explanation: "Tổng có 12 bông.<br>a) <b>Đúng:</b> Chọn 1 đỏ (từ 4) và 6 bông khác (từ 8 bông còn lại): \\(C_4^1 \\times C_8^6 = 4 \\times 28 = 112\\) cách.<br>b) <b>Sai:</b> Có \\(C_5^4 \\times C_3^3 = 5 \\times 1 = 5\\) cách.<br>c) <b>Đúng:</b> Có 3 TH:<br>- 3 V, 3 Đ, 1 T: \\(C_5^3 \\times C_4^3 \\times C_3^1 = 120\\).<br>- 4 V, 3 Đ: \\(C_5^4 \\times C_4^3 = 20\\).<br>- 3 V, 4 Đ: \\(C_5^3 \\times C_4^4 = 10\\). Tổng = 150 cách.<br>d) <b>Sai:</b> Chỉ có 2 loại bông. V+T (chọn 7 từ 8 bông) có 8 cách. V+Đ (chọn 7 từ 9 bông) có 36 cách. T+Đ (chọn 7 từ 7 bông) có 1 cách. Tổng cộng = 45 cách." },
+        { part: "PHẦN II. CÂU TRẮC NGHIỆM ĐÚNG SAI", title: "Câu 2", type: "tf", question: "Cho \\(\\Delta ABC\\) có \\(A(-4; 1), B(2; 4), C(6; -2)\\).", subs: [
+            { id: "a", text: "a) Đường tròn tâm A và đi qua điểm B có bán kính bằng 10.", ans: "S" },
+            { id: "b", text: "b) Phương trình cạnh AB là \\(3x-6y+18=0\\).", ans: "D" },
+            { id: "c", text: "c) Điểm C thuộc elip có phương trình \\(\\frac{x^2}{9}+\\frac{y^2}{4}=1\\).", ans: "S" },
+            { id: "d", text: "d) Phương trình đường trung trực cạnh BC là \\(6x-4y-10=0\\).", ans: "S" }
+        ], explanation: "a) <b>Sai:</b> Bán kính \\(R^2 = AB^2 = (2-(-4))^2 + (4-1)^2 = 36 + 9 = 45 \\Rightarrow R = \\sqrt{45} \\ne 10\\).<br>b) <b>Đúng:</b> \\(\\vec{AB} = (6; 3) = 3(2; 1)\\). VTPT \\(\\vec{n} = (1; -2)\\). Phương trình: \\(1(x-2) - 2(y-4) = 0 \\Leftrightarrow x - 2y + 6 = 0\\). Phương trình đã cho là \\(3x-6y+18=0 \\Leftrightarrow x-2y+6=0\\) (tương đương).<br>c) <b>Sai:</b> Thay tọa độ \\(C(6;-2)\\) vào phương trình: \\(\\frac{36}{9} + \\frac{4}{4} = 4 + 1 = 5 \\ne 1\\).<br>d) <b>Sai:</b> Trung điểm BC là \\(M(4; 1)\\). \\(\\vec{BC} = (4; -6)\\). Đường trung trực d qua M(4;1) nhận \\(\\vec{n} = (2;-3)\\) làm VTPT. Phương trình d: \\(2(x-4) - 3(y-1) = 0 \\Leftrightarrow 2x - 3y - 5 = 0\\). Đề cho là \\(6x - 4y - 10 = 0 \\Leftrightarrow 3x - 2y - 5 = 0\\) (sai phương trình)." },
+
+        // --- PHẦN III ---
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 1", type: "sa", question: "Một người đi bộ xuất phát từ B trên một bờ sông (coi là đường thẳng) với vận tốc 6km/h để gặp một người chèo thuyền xuất phát cùng lúc từ vị trí A với vận tốc 3km/h. Nếu người chèo thuyền di chuyển theo đường vuông góc với bờ thì phải đi một khoảng cách AH = 300m và gặp người đi bộ tại địa điểm cách B một khoảng BH = 1400m. Tuy nhiên, nếu di chuyển theo cách đó thì hai người không tới cùng lúc. Để hai người đến cùng lúc thì mỗi người cùng di chuyển về vị trí C (Hình 22). Đoạn CB dài bao nhiêu mét?<br><br><div style='text-align: center;'><img src='hmoi.png' alt='Hình 22 và 23' style='max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #ccc; box-shadow: 0 4px 8px rgba(0,0,0,0.1);'></div>", accepted: ["1000"], explanation: "Gọi \\(x\\) là độ dài đoạn \\(BC\\) (mét, \\(0 < x < 1400\\)). Khoảng cách người đi bộ đi là \\(x\\), thời gian đi là \\(t_1 = \\frac{x}{6000}\\) (giờ).<br>Đoạn \\(CH = 1400 - x\\). Khoảng cách người chèo thuyền đi là \\(AC = \\sqrt{AH^2 + CH^2} = \\sqrt{300^2 + (1400 - x)^2}\\) (mét). Thời gian chèo thuyền là \\(t_2 = \\frac{\\sqrt{300^2 + (1400 - x)^2}}{3000}\\) (giờ).<br>Để hai người đến cùng lúc thì \\(t_1 = t_2 \\Leftrightarrow \\frac{x}{6000} = \\frac{\\sqrt{300^2 + (1400 - x)^2}}{3000}\\)<br>\\(\\Leftrightarrow x = 2\\sqrt{300^2 + (1400 - x)^2} \\Leftrightarrow x^2 = 4[90000 + (1400 - x)^2]\\)<br>\\(\\Leftrightarrow x^2 = 360000 + 4(1960000 - 2800x + x^2) \\Leftrightarrow 3x^2 - 11200x + 8200000 = 0\\).<br>Giải phương trình ta được \\(x = 1000\\) (nhận) hoặc \\(x = \\frac{8200}{3}\\) (loại vì \\(x > 1400\\)).<br>Vậy đoạn \\(CB\\) dài 1000 mét." },
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 2", type: "sa", question: "Trong mặt phẳng tọa độ Oxy, cho hai điểm \\(A(3;-2)\\), \\(B(-1;2)\\) và đường thẳng \\(d:\\begin{cases}x=1-t\\\\y=2t\\end{cases}\\), đường thẳng \\(AB\\) cắt \\(d\\) tại \\(I\\). Khi đó tỉ số \\(\\frac{IA}{IB}\\) bằng", accepted: ["1"], explanation: "<b>Cách 1:</b> Lập phương trình đường thẳng \\(AB\\): \\(x + y - 1 = 0\\). Tọa độ giao điểm \\(I\\) của \\(AB\\) và \\(d\\) là nghiệm của hệ, thay \\(x, y\\) từ \\(d\\) vào \\(AB\\) ta được: \\(1 - t + 2t - 1 = 0 \\Leftrightarrow t = 0\\). Suy ra \\(I(1;0)\\).<br>Tính khoảng cách: \\(IA = \\sqrt{(3-1)^2 + (-2-0)^2} = \\sqrt{8} = 2\\sqrt{2}\\); \\(IB = \\sqrt{(-1-1)^2 + (2-0)^2} = \\sqrt{8} = 2\\sqrt{2}\\).<br>Vậy \\(\\frac{IA}{IB} = 1\\).<br><b>Cách 2:</b> Nhận thấy \\(I(1;0)\\) chính là trung điểm của đoạn thẳng \\(AB\\) (vì \\(\\frac{x_A+x_B}{2} = 1, \\frac{y_A+y_B}{2} = 0\\)). Do đó \\(IA = IB \\Rightarrow \\frac{IA}{IB} = 1\\)." },
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 3", type: "sa", question: "Cho hai đường thẳng song song \\(d, d'\\). Trên \\(d\\) lấy 10 điểm phân biệt, trên \\(d'\\) lấy 15 điểm phân biệt. Hỏi có bao nhiêu tam giác mà đỉnh của nó được chọn từ 25 điểm nói trên?", accepted: ["1725"], explanation: "Để tạo thành một tam giác, ta cần chọn 3 điểm không thẳng hàng. Vì \\(d\\) và \\(d'\\) song song, ta có 2 trường hợp:<br>- <b>TH1:</b> Chọn 2 điểm trên \\(d\\) và 1 điểm trên \\(d'\\): Số cách là \\(C_{10}^2 \\times C_{15}^1 = 45 \\times 15 = 675\\) (tam giác).<br>- <b>TH2:</b> Chọn 1 điểm trên \\(d\\) và 2 điểm trên \\(d'\\): Số cách là \\(C_{10}^1 \\times C_{15}^2 = 10 \\times 105 = 1050\\) (tam giác).<br>Tổng số tam giác tạo thành là: \\(675 + 1050 = 1725\\)." },
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 4", type: "sa", question: "Tìm hệ số của số hạng chứa \\(x^5y^2\\) trong khai triển \\((x^3 + xy)^3\\).", accepted: ["3"], explanation: "Số hạng tổng quát trong khai triển \\((x^3 + xy)^3\\) là: \\(C_3^k (x^3)^{3-k} (xy)^k = C_3^k x^{9-3k} x^k y^k = C_3^k x^{9-2k} y^k\\).<br>Để số hạng chứa \\(x^5y^2\\), ta phải có: \\(\\begin{cases}9-2k = 5 \\\\ k = 2\\end{cases} \\Rightarrow k = 2\\).<br>Hệ số của số hạng này là: \\(C_3^2 = 3\\)." },
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 5", type: "sa", question: "Theo một chương trình luyện tập (workout), lượng calo tiêu thụ \\(C\\) (calo) phụ thuộc vào thời gian tập \\(t\\) (phút) theo công thức \\(C(t) = -2t^2 + 100t\\). Hỏi có bao nhiêu giá trị \\(t\\) nguyên dương để người tập đốt cháy được nhiều hơn 800 calo trong một buổi tập?", accepted: ["29"], explanation: "Yêu cầu bài toán: \\(C(t) > 800 \\Leftrightarrow -2t^2 + 100t > 800 \\Leftrightarrow 2t^2 - 100t + 800 < 0 \\Leftrightarrow t^2 - 50t + 400 < 0\\).<br>Giải bất phương trình ta được: \\(10 < t < 40\\).<br>Vì \\(t\\) là số nguyên dương nên \\(t \\in \\{11, 12, ..., 39\\}\\).<br>Số giá trị \\(t\\) thỏa mãn là: \\(39 - 11 + 1 = 29\\) (giá trị)." },
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 6", type: "sa", question: "Một tòa nhà thiết kế theo nguyên mẫu Landmark 81 thu phí dịch vụ ngắm cảnh. Nếu đặt giá vé là \\(x\\) (nghìn đồng) thì lợi nhuận mỗi giờ là \\(P(x) = -x^2 + 120x - 2000\\) (nghìn đồng). Để lợi nhuận mỗi giờ đạt tối thiểu 1600 nghìn đồng thì giá vé cao nhất ban quản lý có thể thiết lập là bao nhiêu (nghìn đồng)?", accepted: ["60"], explanation: "Yêu cầu bài toán: \\(P(x) \\ge 1600 \\Leftrightarrow -x^2 + 120x - 2000 \\ge 1600\\)<br>\\(\\Leftrightarrow -x^2 + 120x - 3600 \\ge 0 \\Leftrightarrow x^2 - 120x + 3600 \\le 0 \\Leftrightarrow (x - 60)^2 \\le 0\\).<br>Vì \\((x - 60)^2 \\ge 0\\) với mọi \\(x\\), nên bất phương trình chỉ xảy ra dấu bằng khi \\(x - 60 = 0 \\Leftrightarrow x = 60\\).<br>Vậy giá vé cao nhất (cũng là duy nhất) có thể thiết lập là 60 nghìn đồng." },
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 7", type: "sa", question: "Trên một kệ sách cần xếp 7 cuốn tiểu thuyết, trong đó có đúng 3 tập của bộ Mục Thần Ký. Có bao nhiêu cách xếp 7 cuốn tiểu thuyết này thành một hàng ngang sao cho 3 tập Mục Thần Ký luôn đứng liền kề nhau?", accepted: ["720"], explanation: "Xem 3 tập của bộ Mục Thần Ký như một \"khối\" thống nhất. Nội bộ \"khối\" này có \\(3! = 6\\) cách xếp.<br>Bây giờ ta xếp \"khối\" này cùng với 4 cuốn tiểu thuyết còn lại (tổng cộng 5 phần tử). Số cách xếp 5 phần tử này là \\(5! = 120\\) cách.<br>Theo quy tắc nhân, tổng số cách xếp thỏa mãn yêu cầu là: \\(6 \\times 120 = 720\\) cách." },
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 8", type: "sa", question: "Tìm hệ số của số hạng không chứa \\(x\\) trong khai triển biểu thức \\(P(x) = \\left(2x - \\frac{1}{x^2}\\right)^5\\) (với \\(x \\ne 0\\)).", accepted: ["0"], explanation: "Số hạng tổng quát trong khai triển là: \\(C_5^k (2x)^{5-k} \\left(-\\frac{1}{x^2}\\right)^k = C_5^k 2^{5-k} x^{5-k} (-1)^k x^{-2k} = C_5^k 2^{5-k} (-1)^k x^{5-3k}\\).<br>Để tìm số hạng không chứa \\(x\\), ta cho số mũ của \\(x\\) bằng 0: \\(5 - 3k = 0 \\Rightarrow k = \\frac{5}{3}\\).<br>Vì \\(k\\) phải là số nguyên (\\(0 \\le k \\le 5\\)), nên không tồn tại giá trị \\(k\\) nào thỏa mãn.<br>Điều này có nghĩa là trong khai triển không có số hạng nào không chứa \\(x\\). Do đó, hệ số của số hạng không chứa \\(x\\) bằng 0." },
+        { part: "PHẦN III. CÂU TRẢ LỜI NGẮN", title: "Câu 9", type: "sa", question: "Trong một buổi hoạt động ngoại khóa, hai bạn An và Bình đứng ở hai vị trí \\(A\\) và \\(B\\) cách nhau 800 m. Một tia sét đánh xuống và phát ra tiếng sấm tại vị trí \\(M\\). An nhận thấy mình nghe được tiếng sấm sớm hơn Bình đúng 1 giây. Biết tốc độ truyền âm thanh trong không khí là 340 m/s. Nếu quỹ đạo các vị trí \\(M\\) có thể xảy ra tia sét nằm trên một nhánh hypebol nhận \\(A, B\\) làm tiêu điểm, thì khoảng cách từ tâm đối xứng của hypebol đến đỉnh của nhánh đó là bao nhiêu mét?<br><br><div style='text-align: center;'><img src='image_7ea3ad.jpg' alt='Hình minh họa sấm sét' style='max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #ccc; box-shadow: 0 4px 8px rgba(0,0,0,0.1);'></div>", accepted: ["170"], explanation: "Gọi \\(v = 340\\) m/s là vận tốc âm thanh. Thời gian âm thanh truyền từ \\(M\\) đến An là \\(t_A = \\frac{MA}{v}\\), đến Bình là \\(t_B = \\frac{MB}{v}\\).<br>An nghe thấy sớm hơn 1 giây nên: \\(t_B - t_A = 1 \\Rightarrow \\frac{MB}{v} - \\frac{MA}{v} = 1 \\Rightarrow MB - MA = v = 340\\) (m).<br>Quỹ đạo của \\(M\\) là một nhánh của hypebol nhận \\(A, B\\) làm tiêu điểm. Theo định nghĩa hypebol, hiệu khoảng cách từ \\(M\\) đến hai tiêu điểm luôn bằng \\(2a\\).<br>Do đó: \\(2a = 340 \\Rightarrow a = 170\\) (m).<br>Khoảng cách từ tâm đối xứng của hypebol đến đỉnh của nó chính là \\(a\\). Vậy khoảng cách đó là 170 mét." }
+    ];
+
+    let currentIdx = 0;
+    
+    // Tự động khôi phục đáp án nếu học sinh lỡ tải lại trang
+    let userAnswers = [];
+    const savedData = localStorage.getItem('toan10_answers');
+    if (savedData) {
+        try {
+            const parsed = JSON.parse(savedData);
+            if (parsed.length === quizData.length) {
+                userAnswers = parsed;
+            }
+        } catch(e) {}
+    }
+    
+    if (userAnswers.length === 0) {
+        userAnswers = quizData.map(q => {
+            if (q.type === 'mc') return null;
+            if (q.type === 'tf') return { a: null, b: null, c: null, d: null };
+            if (q.type === 'sa') return "";
+        });
+    }
+
+    function saveState() {
+        localStorage.setItem('toan10_answers', JSON.stringify(userAnswers));
+    }
+
+    const labels = ["A", "B", "C", "D"];
+    const dynamicArea = document.getElementById('dynamic-question-area');
+    const badge = document.getElementById('part-badge');
+    const tracker = document.getElementById('question-tracker');
+    const typeText = document.getElementById('question-type-text');
+    
+    function typesetMath() {
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            MathJax.typesetPromise([document.getElementById('quiz-container'), document.getElementById('result-container')])
+            .catch((err) => console.log('MathJax error: ', err));
+        }
+    }
+    
+    function loadQuestion() {
+        const q = quizData[currentIdx];
+        badge.innerText = q.part;
+        tracker.innerText = `Câu ${currentIdx + 1} / ${quizData.length} (${q.title})`;
+        
+        let typeStr = "";
+        if(q.type === 'mc') typeStr = "Chọn 1 đáp án";
+        else if(q.type === 'tf') typeStr = "Đúng / Sai";
+        else if(q.type === 'sa') typeStr = "Điền đáp án";
+        typeText.innerText = typeStr;
+
+        let html = `<div class="question-text">${q.question}</div>`;
+
+        if (q.type === 'mc') {
+            html += `<ul class="mc-options">`;
+            q.options.forEach((opt, i) => {
+                const checked = userAnswers[currentIdx] === i ? 'checked' : '';
+                html += `<li>
+                    <label class="mc-label">
+                        <input type="radio" name="mc_ans" class="mc-radio" value="${i}" ${checked} onchange="saveMC(${i})">
+                        <strong>${labels[i]}.</strong> &nbsp; ${opt}
+                    </label>
+                </li>`;
+            });
+            html += `</ul>`;
+        } 
+        else if (q.type === 'tf') {
+            html += `<table class="tf-table">
+                <tr><th>Phát biểu</th><th class="center">Đúng</th><th class="center">Sai</th></tr>`;
+            q.subs.forEach(sub => {
+                const checkedD = userAnswers[currentIdx][sub.id] === 'D' ? 'checked' : '';
+                const checkedS = userAnswers[currentIdx][sub.id] === 'S' ? 'checked' : '';
+                html += `<tr>
+                    <td>${sub.text}</td>
+                    <td class="center"><input type="radio" name="tf_${sub.id}" class="tf-radio" value="D" ${checkedD} onchange="saveTF('${sub.id}', 'D')"></td>
+                    <td class="center"><input type="radio" name="tf_${sub.id}" class="tf-radio" value="S" ${checkedS} onchange="saveTF('${sub.id}', 'S')"></td>
+                </tr>`;
+            });
+            html += `</table>`;
+        } 
+        else if (q.type === 'sa') {
+            html += `<div class="sa-container">
+                <input type="text" class="sa-input" value="${userAnswers[currentIdx]}" placeholder="Gõ đáp án vào đây..." oninput="saveSA(this.value)">
+            </div>`;
+        }
+
+        dynamicArea.innerHTML = html;
+
+        document.getElementById('btn-prev').disabled = currentIdx === 0;
+        if (currentIdx === quizData.length - 1) {
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('btn-submit').style.display = 'inline-block';
+        } else {
+            document.getElementById('btn-next').style.display = 'inline-block';
+            document.getElementById('btn-submit').style.display = 'none';
+        }
+
+        typesetMath();
+    }
+
+    function saveMC(val) { userAnswers[currentIdx] = val; saveState(); }
+    function saveTF(id, val) { userAnswers[currentIdx][id] = val; saveState(); }
+    function saveSA(val) { userAnswers[currentIdx] = val; saveState(); }
+
+    function nextQuestion() { if (currentIdx < quizData.length - 1) { currentIdx++; loadQuestion(); } }
+    function prevQuestion() { if (currentIdx > 0) { currentIdx--; loadQuestion(); } }
+
+    function submitQuiz() {
+        document.getElementById('quiz-container').style.display = 'none';
+        document.getElementById('result-container').style.display = 'block';
+        
+        let totalItems = 0;
+        let correctItems = 0;
+        const reviewBox = document.getElementById('review-container');
+        reviewBox.innerHTML = '';
+
+        quizData.forEach((q, idx) => {
+            const div = document.createElement('div');
+            div.className = 'review-box';
+            let html = `<div style="color: #5f6368; font-weight: bold; margin-bottom: 5px;">${q.part} - ${q.title}</div>`;
+            html += `<div style="font-weight: bold; font-size: 1.1em; margin-bottom: 10px;">${q.question}</div>`;
+
+            if (q.type === 'mc') {
+                totalItems++;
+                const isCorrect = userAnswers[idx] === q.answer;
+                if(isCorrect) correctItems++;
+                const status = isCorrect ? '<span class="status-correct">✔ Đúng</span>' : '<span class="status-incorrect">✘ Sai</span>';
+                
+                html += `<div style="margin-bottom: 10px;"><strong>Kết quả:</strong> ${status}</div>`;
+                html += `<ul class="mc-options">`;
+                q.options.forEach((opt, i) => {
+                    const isSelected = userAnswers[idx] === i;
+                    const isCorrectOpt = q.answer === i;
+                    let itemClass = "mc-label";
+                    if (isSelected && isCorrectOpt) itemClass += " correct-ans";
+                    else if (isSelected && !isCorrectOpt) itemClass += " wrong-ans";
+                    else if (!isSelected && isCorrectOpt) itemClass += " correct-ans";
+                    
+                    const checked = isSelected ? 'checked' : '';
+                    html += `<li>
+                        <label class="${itemClass}" style="cursor: default;">
+                            <input type="radio" class="mc-radio" disabled ${checked}>
+                            <strong>${labels[i]}.</strong> &nbsp; ${opt}
+                        </label>
+                    </li>`;
+                });
+                html += `</ul>`;
+            } 
+            else if (q.type === 'tf') {
+                totalItems += 4;
+                html += `<table class="tf-table" style="font-size: 0.9em; margin-top: 10px;"><tr><th>Phát biểu</th><th class="center">Đúng</th><th class="center">Sai</th></tr>`;
+                q.subs.forEach(sub => {
+                    const isCorrect = userAnswers[idx][sub.id] === sub.ans;
+                    if(isCorrect) correctItems++;
+                    const uAns = userAnswers[idx][sub.id];
+                    const cAns = sub.ans;
+                    const status = isCorrect ? '<span class="status-correct">✔</span>' : '<span class="status-incorrect">✘</span>';
+                    
+                    const checkedD = uAns === 'D' ? 'checked' : '';
+                    const checkedS = uAns === 'S' ? 'checked' : '';
+
+                    let rowClass = "";
+                    if (uAns) {
+                        rowClass = isCorrect ? "correct-ans" : "wrong-ans";
+                    }
+
+                    html += `<tr class="${rowClass}">
+                        <td>${sub.text} <br><span style="font-size:0.85em; color: ${isCorrect ? '#137333' : '#c5221f'};"> (Đáp án chuẩn: ${cAns === 'D' ? 'Đúng' : 'Sai'}) ${status}</span></td>
+                        <td class="center"><input type="radio" disabled ${checkedD}></td>
+                        <td class="center"><input type="radio" disabled ${checkedS}></td>
+                    </tr>`;
+                });
+                html += `</table>`;
+            }
+            else if (q.type === 'sa') {
+                totalItems++;
+                const userNorm = (userAnswers[idx] || "").replace(/\s+/g, "");
+                let isCorrect = false;
+                for (let acc of q.accepted) {
+                    if (userNorm === acc.replace(/\s+/g, "")) {
+                        isCorrect = true; break;
+                    }
+                }
+                if(isCorrect) correctItems++;
+                const status = isCorrect ? '<span class="status-correct">✔ Đúng</span>' : '<span class="status-incorrect">✘ Sai</span>';
+                
+                let inputClass = isCorrect ? "sa-input correct-ans" : "sa-input wrong-ans";
+                html += `<div style="margin-bottom: 10px;"><strong>Kết quả:</strong> ${status}</div>`;
+                html += `<div class="sa-container">
+                    <input type="text" class="${inputClass}" value="${userAnswers[idx]}" disabled>
+                </div>`;
+                if (!isCorrect) html += `<div style="margin-top: 10px;"><strong>Đáp án chuẩn (Chấp nhận 1 trong các dạng):</strong> <span class="status-correct">${q.accepted.join(" hoặc ")}</span></div>`;
+            }
+
+            html += `<div class="explanation"><strong>Hướng dẫn giải chi tiết:</strong><br>${q.explanation}</div>`;
+            div.innerHTML = html;
+            reviewBox.appendChild(div);
+        });
+
+        const score10 = ((correctItems / totalItems) * 10).toFixed(2);
+        document.getElementById('score-display').innerHTML = `Điểm của bạn: ${score10} / 10<br><span style="font-size: 0.6em; color: #5f6368; font-weight: normal;">(Hoàn thành đúng ${correctItems} / ${totalItems} ý)</span>`;
+
+        // Xóa bộ nhớ sau khi nộp để làm lại bài mới sạch sẽ
+        localStorage.removeItem('toan10_answers');
+        typesetMath();
+    }
+
+    window.onload = () => { loadQuestion(); };
+</script>
+
+</body>
+</html>
